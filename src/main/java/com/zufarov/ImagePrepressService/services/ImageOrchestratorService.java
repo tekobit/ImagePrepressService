@@ -14,7 +14,7 @@ import java.util.zip.ZipOutputStream;
 
 @Service
 @RequiredArgsConstructor
-public class ImageConversionService {
+public class ImageOrchestratorService {
     private final FileStorageWriterFactory fileStorageWriterFactory;
     private final TaskIdGeneratorService taskIdGeneratorService;
 
