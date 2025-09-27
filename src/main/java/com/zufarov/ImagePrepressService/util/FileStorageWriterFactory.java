@@ -1,17 +1,12 @@
-package com.zufarov.ImagePrepressService.services;
+package com.zufarov.ImagePrepressService.util;
 
-import com.zufarov.ImagePrepressService.util.FileStorageWriter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.zip.ZipOutputStream;
 
 @Component
 public class FileStorageWriterFactory {

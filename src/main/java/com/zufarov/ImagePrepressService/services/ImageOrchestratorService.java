@@ -1,34 +1,39 @@
 package com.zufarov.ImagePrepressService.services;
 
+import com.zufarov.ImagePrepressService.models.ProcessingSettingsDto;
 import com.zufarov.ImagePrepressService.util.FileStorageWriter;
+import com.zufarov.ImagePrepressService.util.FileStorageWriterFactory;
+import com.zufarov.ImagePrepressService.util.ImageRejectedException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
 import java.util.List;
-import java.util.zip.ZipOutputStream;
 
 @Service
 @RequiredArgsConstructor
 public class ImageOrchestratorService {
     private final FileStorageWriterFactory fileStorageWriterFactory;
     private final TaskIdGeneratorService taskIdGeneratorService;
+    private final ImageConversionService imageConversionService;
 
-
-    //TODO add logic here
-    public String convertImages(List<MultipartFile> images) {
+    public String convertImages(List<MultipartFile> images, ProcessingSettingsDto settings) {
         String taskId = taskIdGeneratorService.generateTaskId();
 
-        //TODO add dynamic type of file, it should be returned after converting image
         try (FileStorageWriter fileStorageWriter = fileStorageWriterFactory.create(taskId)){
             for (MultipartFile image : images) {
-                fileStorageWriter.saveImage(image.getOriginalFilename(),image,"jpg");
+
+                try {
+//                    settings.setOutputFormat(ProcessingSettingsDto.OutputFormat.TIFF);
+                    BufferedImage bufferedImage = imageConversionService.processImage(image,settings);
+                    fileStorageWriter.saveImage(image.getOriginalFilename(),bufferedImage,settings);
+                }catch (ImageRejectedException e) {
+                    System.out.println("troubles converting image " + image.getOriginalFilename());
+                }
             }
-        } catch (Exception e) {
+        }
+        catch (Exception e) {
             throw new RuntimeException(e);
         }
 

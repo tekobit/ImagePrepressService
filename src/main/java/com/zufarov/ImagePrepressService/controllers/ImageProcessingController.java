@@ -1,5 +1,6 @@
 package com.zufarov.ImagePrepressService.controllers;
 
+import com.zufarov.ImagePrepressService.models.ProcessingSettingsDto;
 import com.zufarov.ImagePrepressService.services.ImageOrchestratorService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -22,10 +23,9 @@ public class ImageProcessingController {
     }
 
     @PostMapping("/process")
-    public String handleFileUpload(@RequestParam("images") List<MultipartFile> files) {
-        imageOrchestratorService.convertImages(files);
+    public String handleFileUpload(@RequestParam("images") List<MultipartFile> files,@RequestParam("settings") ProcessingSettingsDto settings) {
+        String taskId = imageOrchestratorService.convertImages(files,settings);
 
-
-        return "redirect:/status/";
+        return "redirect:/status/" + taskId;
     }
 }
