@@ -20,19 +20,12 @@ public class ImageConversionService {
     private static final int A4_SHORT_SIDE_PX = 2480;
     private static final int A4_LONG_SIDE_PX = 3508;
 
-    public BufferedImage processImage(MultipartFile sourceFile, ProcessingSettingsDto settings)
+    public BufferedImage processImage(BufferedImage sourceImage, ProcessingSettingsDto settings)
             throws IOException, ImageRejectedException {
 
-        if (sourceFile == null || sourceFile.isEmpty()) {
-            throw new IOException("empty file");
-        }
 
-        BufferedImage sourceImage;
-        try (InputStream is = sourceFile.getInputStream()) {
-            sourceImage = ImageIO.read(is);
-        }
         if (sourceImage == null) {
-            throw new IOException("unsupported format or corrupted source image" + sourceFile.getOriginalFilename());
+            throw new IOException("unsupported format or corrupted source image");
         }
 
         int targetWidth, targetHeight;

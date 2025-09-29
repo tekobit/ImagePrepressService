@@ -1,14 +1,14 @@
 package com.zufarov.ImagePrepressService.services;
 
 import com.zufarov.ImagePrepressService.models.ProcessingSettingsDto;
-import com.zufarov.ImagePrepressService.util.FileStorageWriter;
-import com.zufarov.ImagePrepressService.util.FileStorageWriterFactory;
-import com.zufarov.ImagePrepressService.util.ImageRejectedException;
+import com.zufarov.ImagePrepressService.models.TaskInfo;
+import com.zufarov.ImagePrepressService.io.FileStorageWriterFactory;
+import com.zufarov.ImagePrepressService.io.OriginalFileStorageWriter;
+import com.zufarov.ImagePrepressService.util.TaskStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.awt.image.BufferedImage;
 import java.util.List;
 
 @Service
@@ -16,22 +16,22 @@ import java.util.List;
 public class ImageOrchestratorService {
     private final FileStorageWriterFactory fileStorageWriterFactory;
     private final TaskIdGeneratorService taskIdGeneratorService;
-    private final ImageConversionService imageConversionService;
+    private final AsyncImageOrchestratorService asyncImageOrchestratorService;
 
     public String convertImages(List<MultipartFile> images, ProcessingSettingsDto settings) {
+        TaskInfo taskInfo = new TaskInfo();
+
         String taskId = taskIdGeneratorService.generateTaskId();
+        taskInfo.setTaskId(taskId);
+        taskInfo.setTaskStatus(TaskStatus.QUEUED);
 
-        try (FileStorageWriter fileStorageWriter = fileStorageWriterFactory.create(taskId)){
-            for (MultipartFile image : images) {
+        try (OriginalFileStorageWriter originalFileStorageWriter = fileStorageWriterFactory.createOriginal(taskInfo)){
+            taskInfo.setTaskStatus(TaskStatus.PROCESSING);
 
-                try {
-//                    settings.setOutputFormat(ProcessingSettingsDto.OutputFormat.TIFF);
-                    BufferedImage bufferedImage = imageConversionService.processImage(image,settings);
-                    fileStorageWriter.saveImage(image.getOriginalFilename(),bufferedImage,settings);
-                }catch (ImageRejectedException e) {
-                    System.out.println("troubles converting image " + image.getOriginalFilename());
-                }
-            }
+            List<String> fileNames = originalFileStorageWriter.saveOriginalFiles(images);
+            originalFileStorageWriter.close();
+            //// async
+            asyncImageOrchestratorService.processSavedImages(fileNames,fileStorageWriterFactory,taskInfo,settings);
         }
         catch (Exception e) {
             throw new RuntimeException(e);

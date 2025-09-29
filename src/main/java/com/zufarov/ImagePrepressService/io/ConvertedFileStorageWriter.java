@@ -1,6 +1,7 @@
-package com.zufarov.ImagePrepressService.util;
+package com.zufarov.ImagePrepressService.io;
 
 import com.zufarov.ImagePrepressService.models.ProcessingSettingsDto;
+import com.zufarov.ImagePrepressService.models.TaskInfo;
 
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
@@ -8,24 +9,26 @@ import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
 import javax.imageio.stream.ImageOutputStream;
 import java.awt.image.BufferedImage;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-public class FileStorageWriter implements AutoCloseable {
+import static com.zufarov.ImagePrepressService.io.ZipUtils.configureZipOutputStream;
+
+public class ConvertedFileStorageWriter implements AutoCloseable {
     private final ZipOutputStream out;
 
-    public FileStorageWriter(Path targetPath) throws IOException {
-        FileOutputStream outputStream = new FileOutputStream(targetPath.toFile());
-        this.out = new ZipOutputStream(outputStream);
+    public ConvertedFileStorageWriter(String zipName, Path targetPath , TaskInfo taskInfo) throws IOException {
+        taskInfo.setArchiveConvertedPath(targetPath.resolve(zipName));
+
+        this.out = configureZipOutputStream(zipName, targetPath);
     }
 
-    public void saveImage(String fileName, BufferedImage image, ProcessingSettingsDto settings) throws IOException {
-        String formatName = settings.getOutputFormat().name().toLowerCase();
 
+    public void saveConvertedImage(String fileName, BufferedImage image, ProcessingSettingsDto settings) throws IOException {
+        String formatName = settings.getOutputFormat().name().toLowerCase();
         String entryName = fileName.substring(0,fileName.indexOf('.')) + "." + formatName;
         ZipEntry entry = new ZipEntry(entryName);
         out.putNextEntry(entry);
@@ -41,8 +44,8 @@ public class FileStorageWriter implements AutoCloseable {
                 ImageIO.write(image, formatName, out);
                 break;
         }
-        out.closeEntry();
     }
+
 
     private void saveJpegWithQuality(BufferedImage image, float quality, ZipOutputStream zipOut) throws IOException {
         ImageWriter jpegWriter = null;
@@ -82,8 +85,11 @@ public class FileStorageWriter implements AutoCloseable {
         }
     }
 
+
+
     @Override
     public void close() throws Exception {
         out.close();
     }
+
 }
