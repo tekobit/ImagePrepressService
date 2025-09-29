@@ -4,6 +4,7 @@ import com.zufarov.ImagePrepressService.models.ProcessingSettingsDto;
 import com.zufarov.ImagePrepressService.models.TaskInfo;
 import com.zufarov.ImagePrepressService.io.FileStorageWriterFactory;
 import com.zufarov.ImagePrepressService.io.OriginalFileStorageWriter;
+import com.zufarov.ImagePrepressService.repositories.TaskRepository;
 import com.zufarov.ImagePrepressService.util.TaskStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,24 +18,27 @@ public class ImageOrchestratorService {
     private final FileStorageWriterFactory fileStorageWriterFactory;
     private final TaskIdGeneratorService taskIdGeneratorService;
     private final AsyncImageOrchestratorService asyncImageOrchestratorService;
+    private final TaskRepository taskRepository;
 
     public String convertImages(List<MultipartFile> images, ProcessingSettingsDto settings) {
-        TaskInfo taskInfo = new TaskInfo();
 
         String taskId = taskIdGeneratorService.generateTaskId();
+
+        TaskInfo taskInfo = new TaskInfo();
         taskInfo.setTaskId(taskId);
         taskInfo.setTaskStatus(TaskStatus.QUEUED);
 
-        try (OriginalFileStorageWriter originalFileStorageWriter = fileStorageWriterFactory.createOriginal(taskInfo)){
-            taskInfo.setTaskStatus(TaskStatus.PROCESSING);
+        taskRepository.saveByTaskInfo(taskInfo);
 
+        try (OriginalFileStorageWriter originalFileStorageWriter = fileStorageWriterFactory.createOriginal(taskInfo)){
             List<String> fileNames = originalFileStorageWriter.saveOriginalFiles(images);
             originalFileStorageWriter.close();
             //// async
-            asyncImageOrchestratorService.processSavedImages(fileNames,fileStorageWriterFactory,taskInfo,settings);
+            asyncImageOrchestratorService.processSavedImages(fileNames,fileStorageWriterFactory,taskInfo.getTaskId(),settings);
         }
         catch (Exception e) {
-            throw new RuntimeException(e);
+            taskInfo.setTaskStatus(TaskStatus.ERROR);
+            System.out.println(e.getMessage());
         }
 
 
