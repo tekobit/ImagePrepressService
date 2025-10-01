@@ -8,6 +8,27 @@ import java.awt.*;
 @Getter
 @Setter
 public class ProcessingSettingsDto {
+
+    private double rejectionThreshold = 2.0;
+    private String paddingColorHex = "#ffffff";
+    private Alignment alignment = Alignment.CENTER;
+
+    private OutputFormat outputFormat = OutputFormat.TIFF;
+    private float jpegQuality = 0.9f;
+    private TiffCompressionType tiffCompression = TiffCompressionType.LZW;
+
+
+    private PrintProfileType cmykProfilePath = PrintProfileType.COATED_EUROPE;
+    private Orientation orientation = Orientation.AUTO;
+
+    public Color getPaddingColor() {
+        try {
+            return Color.decode(paddingColorHex);
+        } catch (NumberFormatException e) {
+            return Color.WHITE;
+        }
+    }
+
     @Getter
     public enum TiffCompressionType {
         NONE("None"),
@@ -22,6 +43,7 @@ public class ProcessingSettingsDto {
         }
 
     }
+
     public enum Alignment {
         CENTER,
         TOP_LEFT, TOP_CENTER, TOP_RIGHT,
@@ -33,6 +55,7 @@ public class ProcessingSettingsDto {
         JPEG,
         TIFF
     }
+
     @Getter
     public enum PrintProfileType {
         COATED_EUROPE("src/main/resources/profiles/PSOcoated_v3.icc"),
@@ -48,23 +71,10 @@ public class ProcessingSettingsDto {
 
     }
 
-    private double rejectionThreshold = 2.0;
-    private String paddingColorHex = "#FFFFFF";
-    private Alignment alignment = Alignment.CENTER;
-
-    private OutputFormat outputFormat = OutputFormat.TIFF;
-    private float jpegQuality = 0.9f;
-    private TiffCompressionType tiffCompression = TiffCompressionType.LZW;
-
-
-    private PrintProfileType cmykProfilePath = PrintProfileType.COATED_EUROPE;
-
-
-    public Color getPaddingColor() {
-        try {
-            return Color.decode(paddingColorHex);
-        } catch (NumberFormatException e) {
-            return Color.WHITE;
-        }
+    public enum Orientation {
+        AUTO,
+        PORTRAIT,
+        LANDSCAPE
     }
+
 }

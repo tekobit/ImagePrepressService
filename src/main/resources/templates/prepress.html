@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Сервис предпечатной подготовки</title>
+    <link rel="stylesheet" th:href="@{/css/prepress.css}">
+</head>
+<body>
+
+<div class="container">
+    <h1>Prepress service</h1>
+    <p class="subtitle">Загрузите изображения и выберите настройки для их конвертации.</p>
+
+    <form th:action="@{/process}" th:object="${settings}" method="post" enctype="multipart/form-data">
+
+        <div class="form-group">
+            <label id = "select-images-text" for="images">Выберите изображения:</label>
+            <input type="file" id="images" name="images" multiple required>
+        </div>
+
+        <fieldset>
+            <legend>Общие настройки</legend>
+
+            <div class="form-group">
+                <label for="rejectionThreshold">Порог масштабирования для отбраковки :</label>
+                <input type="number" th:field="*{rejectionThreshold}" step="0.1" min="0">
+            </div>
+
+            <div class="form-group">
+                <label for="paddingColorHex">Цвет полей:</label>
+                <div class="color-picker-group">
+                    <input type="text" th:field="*{paddingColorHex}" id="color-text-input">
+                    <input type="color" id="color-picker-input" th:value="*{paddingColorHex}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="orientation">Ориентация холста:</label>
+                <select id="orientation" th:field="*{orientation}">
+                    <option th:each="orient : ${T(com.zufarov.ImagePrepressService.models.ProcessingSettingsDto.Orientation).values()}"
+                            th:value="${orient}"
+                            th:text="${orient}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="alignment">Выравнивание изображения на подложке:</label>
+                <select id="alignment" th:field="*{alignment}">
+                    <option th:each="align : ${T(com.zufarov.ImagePrepressService.models.ProcessingSettingsDto.Alignment).values()}"
+                            th:value="${align}"
+                            th:text="${align}">
+                    </option>
+                </select>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Настройки выходного файла</legend>
+            <div class="form-group">
+                <label>Формат вывода:</label>
+                <div class="radio-group">
+                    <label th:each="format : ${T(com.zufarov.ImagePrepressService.models.ProcessingSettingsDto.OutputFormat).values()}">
+                        <input type="radio" th:field="*{outputFormat}" th:value="${format}" onchange="toggleOutputSettings()">
+                        <span th:text="${format}"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="jpeg-settings" class="form-group" style="display: none;">
+                <label for="jpegQuality">Качество JPEG (от 0.1 до 1.0):</label>
+                <input type="range" th:field="*{jpegQuality}" min="0.1" max="1.0" step="0.05" oninput="this.nextElementSibling.value = this.value">
+                <output th:text="*{jpegQuality}"></output>
+            </div>
+
+            <div id="tiff-settings" class="form-group">
+                <label for="tiffCompression">Сжатие TIFF:</label>
+                <select id="tiffCompression" th:field="*{tiffCompression}">
+                    <option th:each="comp : ${T(com.zufarov.ImagePrepressService.models.ProcessingSettingsDto.TiffCompressionType).values()}"
+                            th:value="${comp}"
+                            th:text="${comp.getCompressionTypeName()}">
+                    </option>
+                </select>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Профиль цветоделения (CMYK)</legend>
+            <div class="form-group">
+                <label for="cmykProfilePath">Целевой профиль печати:</label>
+                <select id="cmykProfilePath" th:field="*{cmykProfilePath}">
+                    <option th:each="profile : ${T(com.zufarov.ImagePrepressService.models.ProcessingSettingsDto.PrintProfileType).values()}"
+                            th:value="${profile}"
+                            th:text="${profile}">
+                    </option>
+                </select>
+            </div>
+        </fieldset>
+
+        <button type="submit" class="submit-btn">Начать обработку</button>
+    </form>
+</div>
+
+
+<script th:src="@{/js/prepress.js}"></script>
+</body>
+
+</html>

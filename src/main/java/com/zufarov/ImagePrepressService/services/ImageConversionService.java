@@ -3,9 +3,7 @@ package com.zufarov.ImagePrepressService.services;
 import com.zufarov.ImagePrepressService.models.ProcessingSettingsDto;
 import com.zufarov.ImagePrepressService.util.ImageRejectedException;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
-import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.color.ColorSpace;
 import java.awt.color.ICC_ColorSpace;
@@ -29,13 +27,27 @@ public class ImageConversionService {
         }
 
         int targetWidth, targetHeight;
-        boolean isLandscape = sourceImage.getWidth() > sourceImage.getHeight();
-        if (isLandscape) {
-            targetWidth = A4_LONG_SIDE_PX;
-            targetHeight = A4_SHORT_SIDE_PX;
-        } else {
-            targetWidth = A4_SHORT_SIDE_PX;
-            targetHeight = A4_LONG_SIDE_PX;
+
+        switch (settings.getOrientation()) {
+            case PORTRAIT:
+                targetWidth = A4_SHORT_SIDE_PX;
+                targetHeight = A4_LONG_SIDE_PX;
+                break;
+            case LANDSCAPE:
+                targetWidth = A4_LONG_SIDE_PX;
+                targetHeight = A4_SHORT_SIDE_PX;
+                break;
+            case AUTO:
+            default:
+                boolean isSourceImageLandscape = sourceImage.getWidth() > sourceImage.getHeight();
+                if (isSourceImageLandscape) {
+                    targetWidth = A4_LONG_SIDE_PX;
+                    targetHeight = A4_SHORT_SIDE_PX;
+                } else {
+                    targetWidth = A4_SHORT_SIDE_PX;
+                    targetHeight = A4_LONG_SIDE_PX;
+                }
+                break;
         }
 
         double scale = Math.min((double) targetWidth / sourceImage.getWidth(), (double) targetHeight / sourceImage.getHeight());
