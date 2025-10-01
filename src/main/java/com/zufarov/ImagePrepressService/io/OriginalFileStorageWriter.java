@@ -15,7 +15,7 @@ public class OriginalFileStorageWriter implements AutoCloseable {
     private final ZipOutputStream out;
 
     public OriginalFileStorageWriter(String zipName, Path targetPath , TaskInfo taskInfo) throws IOException {
-        taskInfo.setArchiveOriginalPath(targetPath.resolve(zipName));
+        taskInfo.setArchiveOriginalPath(targetPath.resolve(zipName).toString());
 
         this.out = configureZipOutputStream(zipName, targetPath);
     }

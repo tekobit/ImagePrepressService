@@ -21,7 +21,8 @@ public class ConvertedFileStorageWriter implements AutoCloseable {
     private final ZipOutputStream out;
 
     public ConvertedFileStorageWriter(String zipName, Path targetPath , TaskInfo taskInfo) throws IOException {
-        taskInfo.setArchiveConvertedPath(targetPath.resolve(zipName));
+        taskInfo.setArchiveConvertedPath(targetPath.resolve(zipName).toString());
+
 
         this.out = configureZipOutputStream(zipName, targetPath);
     }

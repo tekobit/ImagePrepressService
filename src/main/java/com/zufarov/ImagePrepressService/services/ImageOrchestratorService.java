@@ -28,11 +28,12 @@ public class ImageOrchestratorService {
         taskInfo.setTaskId(taskId);
         taskInfo.setTaskStatus(TaskStatus.QUEUED);
 
-        taskRepository.saveByTaskInfo(taskInfo);
+        taskRepository.save(taskInfo);
 
         try (OriginalFileStorageWriter originalFileStorageWriter = fileStorageWriterFactory.createOriginal(taskInfo)){
             List<String> fileNames = originalFileStorageWriter.saveOriginalFiles(images);
             originalFileStorageWriter.close();
+
             //// async
             asyncImageOrchestratorService.processSavedImages(fileNames,fileStorageWriterFactory,taskInfo.getTaskId(),settings);
         }
