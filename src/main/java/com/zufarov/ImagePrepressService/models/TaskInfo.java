@@ -17,7 +17,8 @@ public class TaskInfo {
     @Id
     private String taskId;
     private TaskStatus taskStatus;
-    private int progress;
+    private int totalFiles;
+    private int processedFiles;
     private String message;
     private String archiveConvertedPath;
     private String archiveOriginalPath;

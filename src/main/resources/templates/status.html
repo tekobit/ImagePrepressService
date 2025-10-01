@@ -1,10 +1,57 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+    <title>Статус обработки</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <link rel="stylesheet" th:href="@{/css/status.css}">
+</head>
+<body th:data-task-id="${taskId}">
+
+<div class="status-card">
+    <div class="card-header">
+        <h1>Статус обработки задачи</h1>
+    </div>
+
+    <div class="card-body">
+        <p class="task-id">ID Задачи: <b th:text="${taskId}">task-id-placeholder</b></p>
+
+        <div class="status-details">
+            <div class="status-item">
+                <span>Статус:</span>
+                <b id="task-status-text">Ожидание...</b>
+                <i id="status-icon" class="fas fa-clock status-pending"></i>
+            </div>
+            <div class="status-item">
+                <span>Прогресс:</span>
+                <b id="task-progress-text">0 / 0</b>
+            </div>
+            <div class="status-item message-item">
+                <span>Сообщение:</span>
+                <i id="task-message">Инициализация...</i>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="progress-percentage" id="progress-percentage">0%</div>
+
+        <div id="result-link-container" class="result-container" style="display:none;">
+            <h4><i class="fas fa-check-circle"></i> Задача успешно завершена!</h4>
+            <a href="#" class="btn btn-primary">
+                Перейти к результатам
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Подключаем JavaScript -->
+<script th:src="@{/js/status.js}"></script>
 </body>
 </html>

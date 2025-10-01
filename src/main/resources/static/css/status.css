@@ -1,0 +1,189 @@
+:root {
+    --color-primary: #007bff;
+    --color-success: #28a745;
+    --color-danger: #dc3545;
+    --color-warning: #ffc107;
+    --color-light-gray: #f8f9fa;
+    --color-dark-gray: #6c757d;
+    --color-text: #333;
+    --border-radius: 8px;
+    --box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: var(--color-light-gray);
+    color: var(--color-text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.status-card {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    width: 100%;
+    max-width: 600px;
+    overflow: hidden;
+}
+
+.card-header {
+    background-color: var(--color-primary);
+    color: white;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.card-header h1 {
+    margin: 0;
+    font-size: 1.5em;
+    font-weight: 500;
+}
+
+.card-body {
+    padding: 25px;
+}
+
+.task-id {
+    font-size: 0.9em;
+    color: var(--color-dark-gray);
+    background-color: #e9ecef;
+    padding: 5px 10px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 20px;
+}
+
+.status-details {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.1em;
+}
+
+.status-item span {
+    color: var(--color-dark-gray);
+    width: 100px;
+}
+.status-item b {
+    font-weight: 500;
+}
+.status-item i#task-message {
+    font-style: normal;
+    word-break: break-word;
+}
+
+#status-icon {
+    font-size: 1.2em;
+}
+.status-pending { color: var(--color-dark-gray); }
+.status-in-progress { color: var(--color-primary); animation: spin 2s linear infinite; }
+.status-completed { color: var(--color-success); }
+.status-error { color: var(--color-danger); }
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+
+.progress-container {
+    width: 100%;
+    background-color: #e9ecef;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    height: 25px;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background-color: var(--color-primary);
+    text-align: center;
+    line-height: 25px;
+    color: white;
+    font-weight: 500;
+    transition: width 0.4s ease-in-out, background-color 0.4s ease;
+}
+
+.progress-bar.in-progress {
+    background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
+    background-size: 40px 40px;
+    animation: progress-bar-stripes 1s linear infinite;
+}
+
+.progress-bar.completed { background-color: var(--color-success); }
+.progress-bar.error { background-color: var(--color-danger); }
+
+
+@keyframes progress-bar-stripes {
+    from { background-position: 40px 0; }
+    to { background-position: 0 0; }
+}
+
+.progress-percentage {
+    text-align: right;
+    font-weight: 500;
+    margin-top: 8px;
+    color: var(--color-dark-gray);
+}
+
+.result-container {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #e9ecef;
+    text-align: center;
+}
+
+.result-container h4 {
+    font-weight: 500;
+    color: var(--color-success);
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 10px 24px;
+    text-decoration: none;
+    border-radius: var(--border-radius);
+    font-weight: 500;
+    font-size: 1em;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn i {
+    margin-right: 8px;
+}
+
+.btn-primary {
+    background-color: transparent;
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.btn-primary:hover {
+    background-color: var(--color-primary);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+}

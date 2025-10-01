@@ -6,7 +6,6 @@ import com.zufarov.ImagePrepressService.io.ConvertedFileStorageWriter;
 import com.zufarov.ImagePrepressService.io.FileStorageWriterFactory;
 import com.zufarov.ImagePrepressService.repositories.TaskRepository;
 import com.zufarov.ImagePrepressService.util.ImageRejectedException;
-import com.zufarov.ImagePrepressService.util.NotFoundException;
 import com.zufarov.ImagePrepressService.util.TaskStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.crossstore.ChangeSetPersister;
@@ -55,7 +54,8 @@ public class AsyncImageOrchestratorService {
                     e.printStackTrace();
                     break;
                 } finally {
-                    controlProgress(fileNames.size(), taskInfo, processedFilesNumber);
+                    taskInfo.setProcessedFiles(processedFilesNumber);
+                    taskRepository.save(taskInfo);
 
                 }
 
@@ -75,9 +75,4 @@ public class AsyncImageOrchestratorService {
 
     }
 
-    private void controlProgress(int totalFilesNumber, TaskInfo taskInfo, int processedFilesNumber) {
-        taskInfo.setProgress((int) (processedFilesNumber / (double) totalFilesNumber*100));
-        System.out.println(taskInfo.getProgress());
-        taskRepository.save(taskInfo);
-    }
 }

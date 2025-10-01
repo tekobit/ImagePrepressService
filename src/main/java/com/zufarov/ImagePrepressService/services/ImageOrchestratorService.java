@@ -27,6 +27,7 @@ public class ImageOrchestratorService {
         TaskInfo taskInfo = new TaskInfo();
         taskInfo.setTaskId(taskId);
         taskInfo.setTaskStatus(TaskStatus.QUEUED);
+        taskInfo.setTotalFiles(images.size());
 
         taskRepository.save(taskInfo);
 
