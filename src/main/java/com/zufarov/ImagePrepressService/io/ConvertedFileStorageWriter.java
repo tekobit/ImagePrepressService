@@ -1,6 +1,6 @@
 package com.zufarov.ImagePrepressService.io;
 
-import com.zufarov.ImagePrepressService.models.ProcessingSettingsDto;
+import com.zufarov.ImagePrepressService.dtos.ProcessingSettingsDto;
 import com.zufarov.ImagePrepressService.models.TaskInfo;
 
 import javax.imageio.IIOImage;
@@ -28,7 +28,7 @@ public class ConvertedFileStorageWriter implements AutoCloseable {
     }
 
 
-    public void saveConvertedImage(String fileName, BufferedImage image, ProcessingSettingsDto settings) throws IOException {
+    public String saveConvertedImage(String fileName, BufferedImage image, ProcessingSettingsDto settings) throws IOException {
         String formatName = settings.getOutputFormat().name().toLowerCase();
         String entryName = fileName.substring(0,fileName.indexOf('.')) + "." + formatName;
         ZipEntry entry = new ZipEntry(entryName);
@@ -45,6 +45,7 @@ public class ConvertedFileStorageWriter implements AutoCloseable {
                 ImageIO.write(image, formatName, out);
                 break;
         }
+        return entryName;
     }
 
 

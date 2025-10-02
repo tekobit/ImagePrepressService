@@ -1,6 +1,6 @@
 package com.zufarov.ImagePrepressService.services;
 
-import com.zufarov.ImagePrepressService.models.ProcessingSettingsDto;
+import com.zufarov.ImagePrepressService.dtos.ProcessingSettingsDto;
 import com.zufarov.ImagePrepressService.util.ImageRejectedException;
 import org.springframework.stereotype.Service;
 
@@ -23,7 +23,7 @@ public class ImageConversionService {
 
 
         if (sourceImage == null) {
-            throw new IOException("unsupported format or corrupted source image");
+            throw new IOException("Поврежденный файл или не поддерживающийся формат");
         }
 
         int targetWidth, targetHeight;
@@ -53,7 +53,8 @@ public class ImageConversionService {
         double scale = Math.min((double) targetWidth / sourceImage.getWidth(), (double) targetHeight / sourceImage.getHeight());
 
         if (scale >= settings.getRejectionThreshold()) {
-            throw new ImageRejectedException("image requires upscaling more than allowed");
+            String message  = String.format("Низкое разрешение. Требуется увеличение в %.1f раз (порог %.1f)", scale, settings.getRejectionThreshold());
+            throw new ImageRejectedException(message);
         }
 
         int newWidth = (int) Math.round(sourceImage.getWidth() * scale);

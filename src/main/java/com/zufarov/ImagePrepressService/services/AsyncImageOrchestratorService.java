@@ -1,14 +1,16 @@
 package com.zufarov.ImagePrepressService.services;
 
-import com.zufarov.ImagePrepressService.models.ProcessingSettingsDto;
+import com.zufarov.ImagePrepressService.models.FileInfo;
+import com.zufarov.ImagePrepressService.dtos.ProcessingSettingsDto;
 import com.zufarov.ImagePrepressService.models.TaskInfo;
 import com.zufarov.ImagePrepressService.io.ConvertedFileStorageWriter;
 import com.zufarov.ImagePrepressService.io.FileStorageWriterFactory;
+import com.zufarov.ImagePrepressService.repositories.FileRepository;
 import com.zufarov.ImagePrepressService.repositories.TaskRepository;
+import com.zufarov.ImagePrepressService.util.FileStatus;
 import com.zufarov.ImagePrepressService.util.ImageRejectedException;
 import com.zufarov.ImagePrepressService.util.TaskStatus;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.crossstore.ChangeSetPersister;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +25,7 @@ import static com.zufarov.ImagePrepressService.io.ZipUtils.getImageStreamFromZip
 public class AsyncImageOrchestratorService {
     private final ImageConversionService imageConversionService;
     private final TaskRepository taskRepository;
+    private final FileRepository fileRepository;
 
     @Async
     public void processSavedImages(List<String> fileNames, FileStorageWriterFactory fileStorageWriterFactory, String taskId, ProcessingSettingsDto settings) throws IOException, ImageRejectedException {
@@ -35,6 +38,7 @@ public class AsyncImageOrchestratorService {
             taskInfo.setTaskStatus(TaskStatus.PROCESSING);
 
             for (String fileName : fileNames) {
+                FileInfo fileInfo = null;
                 processedFilesNumber++;
 
                 try {
@@ -44,11 +48,15 @@ public class AsyncImageOrchestratorService {
                     try {
                         bufferedImage = imageConversionService.processImage(sourceImage, settings);
                     } catch (ImageRejectedException | IOException e) {
-                        System.out.println(e.getMessage() +" "+ fileName);
+                        fileInfo = new FileInfo(fileName,FileStatus.REJECTED,taskInfo);
+                        fileInfo.setRejectReason(e.getMessage());
                         continue;
                     }
 
-                    convertedFileStorageWriter.saveConvertedImage(fileName,bufferedImage,settings);
+                    String convertedFileName = convertedFileStorageWriter.saveConvertedImage(fileName,bufferedImage,settings);
+                    fileInfo = new FileInfo(fileName, FileStatus.PROCESSED,taskInfo);
+                    fileInfo.setConvertedFileName(convertedFileName);
+
                 }catch (Exception e) {
                     criticalErrorOccurred = true;
                     e.printStackTrace();
@@ -56,7 +64,9 @@ public class AsyncImageOrchestratorService {
                 } finally {
                     taskInfo.setProcessedFiles(processedFilesNumber);
                     taskRepository.save(taskInfo);
-
+                    if (fileInfo!= null) {
+                        fileRepository.save(fileInfo);
+                    }
                 }
 
             }
@@ -65,11 +75,12 @@ public class AsyncImageOrchestratorService {
                 taskInfo.setTaskStatus(TaskStatus.COMPLETED);
             } else {
                 taskInfo.setTaskStatus(TaskStatus.ERROR);
+                taskInfo.setMessage("Критическая ошибка во время обработки файлов");
             }
 
         } catch (Exception e) {
             taskInfo.setTaskStatus(TaskStatus.ERROR);
-            e.printStackTrace();
+            taskInfo.setMessage("Критическая ошибка во время обработки файлов");
         }
         taskRepository.save(taskInfo);
 

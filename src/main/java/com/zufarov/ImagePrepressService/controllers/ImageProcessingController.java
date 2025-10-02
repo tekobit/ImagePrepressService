@@ -1,6 +1,6 @@
 package com.zufarov.ImagePrepressService.controllers;
 
-import com.zufarov.ImagePrepressService.models.ProcessingSettingsDto;
+import com.zufarov.ImagePrepressService.dtos.ProcessingSettingsDto;
 import com.zufarov.ImagePrepressService.services.ImageOrchestratorService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;

@@ -1,4 +1,4 @@
-package com.zufarov.ImagePrepressService.models;
+package com.zufarov.ImagePrepressService.dtos;
 
 import com.zufarov.ImagePrepressService.util.TaskStatus;
 import lombok.AllArgsConstructor;

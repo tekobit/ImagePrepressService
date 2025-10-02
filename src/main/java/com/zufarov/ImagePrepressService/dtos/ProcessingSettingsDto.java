@@ -1,4 +1,4 @@
-package com.zufarov.ImagePrepressService.models;
+package com.zufarov.ImagePrepressService.dtos;
 
 import lombok.Getter;
 import lombok.Setter;

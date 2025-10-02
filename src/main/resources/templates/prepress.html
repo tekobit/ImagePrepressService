@@ -37,7 +37,7 @@
             <div class="form-group">
                 <label for="orientation">Ориентация холста:</label>
                 <select id="orientation" th:field="*{orientation}">
-                    <option th:each="orient : ${T(com.zufarov.ImagePrepressService.models.ProcessingSettingsDto.Orientation).values()}"
+                    <option th:each="orient : ${T(com.zufarov.ImagePrepressService.dtos.ProcessingSettingsDto.Orientation).values()}"
                             th:value="${orient}"
                             th:text="${orient}">
                     </option>
@@ -47,7 +47,7 @@
             <div class="form-group">
                 <label for="alignment">Выравнивание изображения на подложке:</label>
                 <select id="alignment" th:field="*{alignment}">
-                    <option th:each="align : ${T(com.zufarov.ImagePrepressService.models.ProcessingSettingsDto.Alignment).values()}"
+                    <option th:each="align : ${T(com.zufarov.ImagePrepressService.dtos.ProcessingSettingsDto.Alignment).values()}"
                             th:value="${align}"
                             th:text="${align}">
                     </option>
@@ -60,7 +60,7 @@
             <div class="form-group">
                 <label>Формат вывода:</label>
                 <div class="radio-group">
-                    <label th:each="format : ${T(com.zufarov.ImagePrepressService.models.ProcessingSettingsDto.OutputFormat).values()}">
+                    <label th:each="format : ${T(com.zufarov.ImagePrepressService.dtos.ProcessingSettingsDto.OutputFormat).values()}">
                         <input type="radio" th:field="*{outputFormat}" th:value="${format}" onchange="toggleOutputSettings()">
                         <span th:text="${format}"></span>
                     </label>
@@ -76,7 +76,7 @@
             <div id="tiff-settings" class="form-group">
                 <label for="tiffCompression">Сжатие TIFF:</label>
                 <select id="tiffCompression" th:field="*{tiffCompression}">
-                    <option th:each="comp : ${T(com.zufarov.ImagePrepressService.models.ProcessingSettingsDto.TiffCompressionType).values()}"
+                    <option th:each="comp : ${T(com.zufarov.ImagePrepressService.dtos.ProcessingSettingsDto.TiffCompressionType).values()}"
                             th:value="${comp}"
                             th:text="${comp.getCompressionTypeName()}">
                     </option>
@@ -89,7 +89,7 @@
             <div class="form-group">
                 <label for="cmykProfilePath">Целевой профиль печати:</label>
                 <select id="cmykProfilePath" th:field="*{cmykProfilePath}">
-                    <option th:each="profile : ${T(com.zufarov.ImagePrepressService.models.ProcessingSettingsDto.PrintProfileType).values()}"
+                    <option th:each="profile : ${T(com.zufarov.ImagePrepressService.dtos.ProcessingSettingsDto.PrintProfileType).values()}"
                             th:value="${profile}"
                             th:text="${profile}">
                     </option>
