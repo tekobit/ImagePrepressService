@@ -28,6 +28,7 @@ public class ImageOrchestratorService {
         taskInfo.setTaskId(taskId);
         taskInfo.setTaskStatus(TaskStatus.QUEUED);
         taskInfo.setTotalFiles(images.size());
+        taskInfo.setPrintProfileType(settings.getCmykProfilePath());
 
         taskRepository.save(taskInfo);
 

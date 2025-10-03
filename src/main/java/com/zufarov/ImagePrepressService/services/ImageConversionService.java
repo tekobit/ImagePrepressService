@@ -8,8 +8,7 @@ import java.awt.*;
 import java.awt.color.ColorSpace;
 import java.awt.color.ICC_ColorSpace;
 import java.awt.color.ICC_Profile;
-import java.awt.image.BufferedImage;
-import java.awt.image.ColorConvertOp;
+import java.awt.image.*;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -82,21 +81,60 @@ public class ImageConversionService {
     }
 
 
+    public BufferedImage convertToRgb(BufferedImage cmykImageFromFile, String profilePath) throws IOException {
+
+        ICC_Profile iccProfile = loadIccProfile(profilePath);
+        ColorSpace cmykColorSpace = new ICC_ColorSpace(iccProfile);
+
+        BufferedImage correctedCmykImage = createCmykBufferedImage(
+                cmykImageFromFile.getWidth(),
+                cmykImageFromFile.getHeight(),
+                cmykColorSpace
+        );
+
+        correctedCmykImage.setData(cmykImageFromFile.getRaster());
+
+        ColorSpace sRGB = ColorSpace.getInstance(ColorSpace.CS_sRGB);
+        ColorConvertOp rgbConverter = new ColorConvertOp(cmykColorSpace, sRGB, null);
+
+        BufferedImage rgbImage = new BufferedImage(
+                correctedCmykImage.getWidth(),
+                correctedCmykImage.getHeight(),
+                BufferedImage.TYPE_INT_RGB
+        );
+
+        return rgbConverter.filter(correctedCmykImage, rgbImage);
+    }
+
     private BufferedImage convertToCmyk(BufferedImage rgbImage, String profilePath) throws IOException {
-        ICC_Profile iccProfile;
+        ICC_Profile iccProfile = loadIccProfile(profilePath);
+        ColorSpace cmykColorSpace = new ICC_ColorSpace(iccProfile);
+
+        BufferedImage cmykImage = createCmykBufferedImage(rgbImage.getWidth(), rgbImage.getHeight(), cmykColorSpace);
+
+        ColorConvertOp cmykConverter = new ColorConvertOp(
+                ColorSpace.getInstance(ColorSpace.CS_sRGB),
+                cmykColorSpace,
+                null
+        );
+
+        return cmykConverter.filter(rgbImage, cmykImage);
+    }
+
+    private BufferedImage createCmykBufferedImage(int width, int height, ColorSpace cmykColorSpace) {
+        ComponentColorModel ccm = new ComponentColorModel(
+                cmykColorSpace, false, false, Transparency.OPAQUE, DataBuffer.TYPE_BYTE);
+        WritableRaster raster = ccm.createCompatibleWritableRaster(width, height);
+        return new BufferedImage(ccm, raster, ccm.isAlphaPremultiplied(), null);
+    }
+
+    private ICC_Profile loadIccProfile(String profilePath) throws IOException {
         try (InputStream profileStream = getClass().getClassLoader().getResourceAsStream(profilePath.replace("src/main/resources/", ""))) {
             if (profileStream == null) {
                 throw new IOException("unable to load icc profile " + profilePath);
             }
-            iccProfile = ICC_Profile.getInstance(profileStream);
+            return ICC_Profile.getInstance(profileStream);
         }
-
-        ColorSpace sRGB = ColorSpace.getInstance(ColorSpace.CS_sRGB);
-        ColorSpace cmyk = new ICC_ColorSpace(iccProfile);
-
-        ColorConvertOp cmykConverter = new ColorConvertOp(sRGB, cmyk, null);
-
-        return cmykConverter.filter(rgbImage, null);
     }
 
     private int calculateCoordinate(int space, ProcessingSettingsDto.Alignment alignment, boolean isHorizontal) {

@@ -1,5 +1,6 @@
 package com.zufarov.ImagePrepressService.models;
 
+import com.zufarov.ImagePrepressService.dtos.ProcessingSettingsDto;
 import com.zufarov.ImagePrepressService.util.TaskStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -18,6 +19,9 @@ public class TaskInfo {
 
     @Enumerated(EnumType.STRING)
     private TaskStatus taskStatus;
+
+    @Enumerated(EnumType.STRING)
+    private ProcessingSettingsDto.PrintProfileType printProfileType;
 
     private int totalFiles;
     private int processedFiles;
