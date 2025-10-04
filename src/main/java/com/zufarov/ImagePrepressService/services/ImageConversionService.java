@@ -82,28 +82,41 @@ public class ImageConversionService {
 
 
     public BufferedImage convertToRgb(BufferedImage cmykImageFromFile, String profilePath) throws IOException {
+        ColorSpace sourceColorSpace = cmykImageFromFile.getColorModel().getColorSpace();
 
-        ICC_Profile iccProfile = loadIccProfile(profilePath);
-        ColorSpace cmykColorSpace = new ICC_ColorSpace(iccProfile);
-
-        BufferedImage correctedCmykImage = createCmykBufferedImage(
-                cmykImageFromFile.getWidth(),
-                cmykImageFromFile.getHeight(),
-                cmykColorSpace
-        );
-
-        correctedCmykImage.setData(cmykImageFromFile.getRaster());
-
-        ColorSpace sRGB = ColorSpace.getInstance(ColorSpace.CS_sRGB);
-        ColorConvertOp rgbConverter = new ColorConvertOp(cmykColorSpace, sRGB, null);
+        if (!(sourceColorSpace instanceof ICC_ColorSpace) || sourceColorSpace.getType() != ColorSpace.TYPE_CMYK) {
+            ICC_Profile iccProfile = loadIccProfile(profilePath);
+            sourceColorSpace = new ICC_ColorSpace(iccProfile);
+        }
 
         BufferedImage rgbImage = new BufferedImage(
-                correctedCmykImage.getWidth(),
-                correctedCmykImage.getHeight(),
+                cmykImageFromFile.getWidth(),
+                cmykImageFromFile.getHeight(),
                 BufferedImage.TYPE_INT_RGB
         );
 
-        return rgbConverter.filter(correctedCmykImage, rgbImage);
+        ColorSpace sRGB = ColorSpace.getInstance(ColorSpace.CS_sRGB);
+        ColorConvertOp rgbConverter = new ColorConvertOp(sourceColorSpace, sRGB, null);
+
+        return rgbConverter.filter(cmykImageFromFile, rgbImage);
+    }
+
+    public BufferedImage fixTransparency(BufferedImage image) {
+        BufferedImage newImageWithBackground = new BufferedImage(
+                image.getWidth(),
+                image.getHeight(),
+                BufferedImage.TYPE_INT_RGB);
+
+        Graphics2D g2d = newImageWithBackground.createGraphics();
+
+        g2d.setColor(Color.WHITE);
+        g2d.fillRect(0, 0, newImageWithBackground.getWidth(), newImageWithBackground.getHeight());
+
+        g2d.drawImage(image, 0, 0, null);
+
+        g2d.dispose();
+
+        return newImageWithBackground;
     }
 
     private BufferedImage convertToCmyk(BufferedImage rgbImage, String profilePath) throws IOException {

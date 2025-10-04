@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 clearInterval(intervalId);
 
                 if (data.status === 'COMPLETED') {
-                    const downloadUrl = `/download/${taskId}`;
+                    const downloadUrl = `/tasks/${taskId}/result`;
                     const link = resultContainer.querySelector('a');
                     link.href = downloadUrl;
                     resultContainer.style.display = 'block';

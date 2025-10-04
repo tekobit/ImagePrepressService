@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результат обработки</title>
+    <link rel="stylesheet" href="/css/task_result.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="main-container">
+    <header class="dashboard-header">
+        <div class="header-info">
+            <h1>Результат обработки задачи</h1>
+            <div class="status-wrapper">
+                <span class="status-badge"
+                      th:text="${taskResult.taskStatus}"
+                      th:classappend="${'status-' + #strings.toLowerCase(taskResult.taskStatus)}">
+                    COMPLETED
+                </span>
+                <span class="meta-text">Всего файлов: <b th:text="${taskResult.totalFiles}"></b></span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <a th:href="${taskResult.archiveUrl}" class="btn btn-primary" download>
+                Скачать архив (<span th:text="${taskResult.processedFilesCount}"></span>)
+            </a>
+            <a th:href="${taskResult.reportUrl}" class="btn btn-secondary" download>Скачать отчет</a>
+        </div>
+    </header>
+
+    <div class="tabs-nav">
+        <button class="tab-btn active" onclick="openTab(event, 'processed-tab')">
+            Успешно <span class="count-badge success" th:text="${taskResult.processedFilesCount}">0</span>
+        </button>
+        <button class="tab-btn" onclick="openTab(event, 'rejected-tab')">
+            Отклонено <span class="count-badge error" th:text="${taskResult.rejectedFilesCount}">0</span>
+        </button>
+    </div>
+
+    <section id="processed-tab" class="tab-content active-content">
+        <div th:if="${taskResult.processedFileDtoList.isEmpty()}" class="empty-state">
+            Нет успешно обработанных файлов.
+        </div>
+        <div class="files-grid" th:unless="${taskResult.processedFileDtoList.isEmpty()}">
+            <div th:each="file : ${taskResult.processedFileDtoList}" class="file-card">
+                <div class="card-header">
+                    <h3 th:text="${file.originalFilename}" title="${file.originalFilename}">Имя файла</h3>
+                    <span class="file-tag success">Processed</span>
+                </div>
+                <div class="image-comparison-wrapper">
+                    <figure class="image-box">
+                        <div class="img-container">
+                            <img th:src="${file.originalPreviewUrl}" alt="Оригинал" loading="lazy"
+                                 th:attr="onclick=|openLightbox('${file.originalPreviewUrl}')|">
+                        </div>
+                        <figcaption>Оригинал</figcaption>
+                    </figure>
+                    <figure class="image-box">
+                        <div class="img-container">
+                            <img th:src="${file.processedPreviewUrl}" alt="Результат" loading="lazy"
+                                 th:attr="onclick=|openLightbox('${file.processedPreviewUrl}')|">
+                        </div>
+                        <figcaption>Результат</figcaption>
+                    </figure>
+                </div>
+                <div class="card-footer">
+                    <span class="filename-result" th:text="${file.processedFilename}">res.tiff</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="rejected-tab" class="tab-content">
+        <div th:if="${taskResult.rejectedFileDtoList.isEmpty()}" class="empty-state">
+            Нет отклоненных файлов.
+        </div>
+        <div class="files-grid" th:unless="${taskResult.rejectedFileDtoList.isEmpty()}">
+            <div th:each="file : ${taskResult.rejectedFileDtoList}" class="file-card rejected-card">
+                <div class="card-header">
+                    <h3 th:text="${file.originalFilename}" title="${file.originalFilename}">Имя файла</h3>
+                    <span class="file-tag error">Rejected</span>
+                </div>
+                <div class="rejected-body">
+                    <div class="img-container single-preview">
+                        <img th:src="${file.previewUrl}" alt="Превью" loading="lazy"
+                             th:attr="onclick=|openLightbox('${file.previewUrl}')|">
+                    </div>
+                    <div class="reason-box">
+                        <strong>Причина отклонения:</strong>
+                        <p th:text="${file.rejectReason}">Причина...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <span class="lightbox-close">&times;</span>
+    <img class="lightbox-content" id="lightbox-img">
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+</div>
+
+<script th:src="@{/js/task_result.js}"></script>
+</body>
+</html>

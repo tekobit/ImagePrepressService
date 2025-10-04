@@ -31,6 +31,10 @@ public class DownloadService {
 
             try (InputStream in = fileStorageReader.getEntryAsStream(fileName) ) {
                 BufferedImage image = ImageIO.read(in);
+                if (image.getType() == BufferedImage.TYPE_INT_ARGB ||
+                        image.getType() == BufferedImage.TYPE_4BYTE_ABGR) {
+                    image = imageConversionService.fixTransparency(image);
+                }
                 if (convertedFilesNeeded) {
                     image = imageConversionService.convertToRgb(image,taskInfo.getPrintProfileType().getProfilePath());
                 }
