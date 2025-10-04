@@ -1,0 +1,16 @@
+services:
+  image-prepress-service:
+    build: .
+    image: prepress-service:1.0
+    container_name: prepress_service
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - archives-data:/data/archives
+
+      - h2-data:/app/h2db
+
+volumes:
+  archives-data:
+  h2-data:
