@@ -1,9 +1,9 @@
 package com.zufarov.ImagePrepressService.services;
 
 import com.zufarov.ImagePrepressService.dtos.ProcessingSettingsDto;
-import com.zufarov.ImagePrepressService.models.TaskInfo;
 import com.zufarov.ImagePrepressService.io.FileStorageWriterFactory;
 import com.zufarov.ImagePrepressService.io.OriginalFileStorageWriter;
+import com.zufarov.ImagePrepressService.models.TaskInfo;
 import com.zufarov.ImagePrepressService.repositories.TaskRepository;
 import com.zufarov.ImagePrepressService.util.TaskStatus;
 import lombok.RequiredArgsConstructor;

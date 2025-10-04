@@ -151,15 +151,19 @@ public class ImageConversionService {
     }
 
     private int calculateCoordinate(int space, ProcessingSettingsDto.Alignment alignment, boolean isHorizontal) {
-        if (isHorizontal) { switch (alignment) {
-            case TOP_LEFT: case MIDDLE_LEFT: case BOTTOM_LEFT: return 0;
-            case TOP_RIGHT: case MIDDLE_RIGHT: case BOTTOM_RIGHT: return space;
-            default: return space / 2;
-        }} else { switch (alignment) {
-            case TOP_LEFT: case TOP_CENTER: case TOP_RIGHT: return 0;
-            case BOTTOM_LEFT: case BOTTOM_CENTER: case BOTTOM_RIGHT: return space;
-            default: return space / 2;
-        }}
+        if (isHorizontal) {
+            return switch (alignment) {
+                case TOP_LEFT, MIDDLE_LEFT, BOTTOM_LEFT -> 0;
+                case TOP_RIGHT, MIDDLE_RIGHT, BOTTOM_RIGHT -> space;
+                default -> space / 2;
+            };
+        } else {
+            return switch (alignment) {
+                case TOP_LEFT, TOP_CENTER, TOP_RIGHT -> 0;
+                case BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT -> space;
+                default -> space / 2;
+            };
+        }
     }
 
 }

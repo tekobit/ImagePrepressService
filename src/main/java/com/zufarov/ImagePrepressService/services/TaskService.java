@@ -90,18 +90,13 @@ public class TaskService {
         if (status == null) {
             return "Неизвестно";
         }
-        switch (status.toUpperCase()) {
-            case "COMPLETED":
-                return "Завершено";
-            case "PROCESSING":
-                return "В обработке";
-            case "FAILED":
-                return "Ошибка";
-            case "PENDING":
-                return "В очереди";
-            default:
-                return status;
-        }
+        return switch (status.toUpperCase()) {
+            case "COMPLETED" -> "Завершено";
+            case "PROCESSING" -> "В обработке";
+            case "FAILED" -> "Ошибка";
+            case "PENDING" -> "В очереди";
+            default -> status;
+        };
     }
 
 }

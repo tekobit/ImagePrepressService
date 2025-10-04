@@ -1,7 +1,7 @@
 package com.zufarov.ImagePrepressService.controllers;
 
-import com.zufarov.ImagePrepressService.models.TaskInfo;
 import com.zufarov.ImagePrepressService.dtos.TaskStatusDto;
+import com.zufarov.ImagePrepressService.models.TaskInfo;
 import com.zufarov.ImagePrepressService.repositories.TaskRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -27,7 +27,6 @@ public class ImageResultCheckController {
     @GetMapping("/api/status/{taskId}")
     @ResponseBody
     public ResponseEntity<TaskStatusDto> getTaskStatusJson(@PathVariable String taskId) {
-        System.out.println("dadadadadadad");
         TaskInfo taskInfo = taskRepository.findById(taskId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         TaskStatusDto taskStatusDto = new TaskStatusDto(

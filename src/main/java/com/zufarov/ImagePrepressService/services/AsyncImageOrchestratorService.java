@@ -1,10 +1,10 @@
 package com.zufarov.ImagePrepressService.services;
 
-import com.zufarov.ImagePrepressService.models.FileInfo;
 import com.zufarov.ImagePrepressService.dtos.ProcessingSettingsDto;
-import com.zufarov.ImagePrepressService.models.TaskInfo;
 import com.zufarov.ImagePrepressService.io.ConvertedFileStorageWriter;
 import com.zufarov.ImagePrepressService.io.FileStorageWriterFactory;
+import com.zufarov.ImagePrepressService.models.FileInfo;
+import com.zufarov.ImagePrepressService.models.TaskInfo;
 import com.zufarov.ImagePrepressService.repositories.FileRepository;
 import com.zufarov.ImagePrepressService.repositories.TaskRepository;
 import com.zufarov.ImagePrepressService.util.FileStatus;
@@ -18,6 +18,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Paths;
 import java.util.List;
+
 import static com.zufarov.ImagePrepressService.io.ZipUtils.getImageStreamFromZip;
 
 @RequiredArgsConstructor
@@ -28,7 +29,7 @@ public class AsyncImageOrchestratorService {
     private final FileRepository fileRepository;
 
     @Async
-    public void processSavedImages(List<String> fileNames, FileStorageWriterFactory fileStorageWriterFactory, String taskId, ProcessingSettingsDto settings) throws IOException, ImageRejectedException {
+    public void processSavedImages(List<String> fileNames, FileStorageWriterFactory fileStorageWriterFactory, String taskId, ProcessingSettingsDto settings) throws ImageRejectedException {
         boolean criticalErrorOccurred = false;
         int processedFilesNumber = 0;
 
@@ -59,7 +60,6 @@ public class AsyncImageOrchestratorService {
 
                 }catch (Exception e) {
                     criticalErrorOccurred = true;
-                    e.printStackTrace();
                     break;
                 } finally {
                     taskInfo.setProcessedFiles(processedFilesNumber);

@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
+
 import static com.zufarov.ImagePrepressService.io.ZipUtils.configureZipOutputStream;
 
 public class OriginalFileStorageWriter implements AutoCloseable {
