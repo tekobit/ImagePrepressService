@@ -52,9 +52,9 @@
     spring.application.name=ImagePrepressService
     
     app.storage.path=/data/archives
-    
-    spring.servlet.multipart.max-file-size=100MB
-    spring.servlet.multipart.max-request-size=1000MB
+
+    spring.servlet.multipart.max-file-size=200MB
+    spring.servlet.multipart.max-request-size=2000MB
     
     spring.datasource.url=jdbc:h2:file:./h2db/dcbapp;AUTO_SERVER=TRUE
     spring.datasource.driver-class-name=org.h2.Driver
