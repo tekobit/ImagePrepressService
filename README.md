@@ -55,6 +55,7 @@
 
     spring.servlet.multipart.max-file-size=200MB
     spring.servlet.multipart.max-request-size=2000MB
+    server.tomcat.max-part-count=150
     
     spring.datasource.url=jdbc:h2:file:./h2db/dcbapp;AUTO_SERVER=TRUE
     spring.datasource.driver-class-name=org.h2.Driver

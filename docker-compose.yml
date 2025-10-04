@@ -1,7 +1,7 @@
 services:
   image-prepress-service:
     build: .
-    image: prepress-service:1.0
+    image: prepress-service:latest
     container_name: prepress_service
     restart: unless-stopped
     ports:

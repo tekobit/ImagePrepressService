@@ -22,7 +22,7 @@
                 <span class="meta-text">Всего файлов: <b th:text="${taskResult.totalFiles}"></b></span>
             </div>
         </div>
-        <div class="header-actions">
+        <div class="header-actions" th:if="${taskResult.taskStatus.toString() == 'COMPLETED'}">
             <a th:href="${taskResult.archiveUrl}" class="btn btn-primary" download>
                 Скачать архив (<span th:text="${taskResult.processedFilesCount}"></span>)
             </a>
